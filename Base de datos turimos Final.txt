@@ -1,0 +1,67 @@
+-- Estructura de tabla para la tabla `actividades`
+CREATE TABLE `actividades` (
+  `id_actividad` int(11) NOT NULL AUTO_INCREMENT,
+  `tituloAct` varchar(255) NOT NULL,
+  `descripcion_A` varchar(1000) NOT NULL,
+  `normas_A` varchar(500) NOT NULL,
+  `imagen_A` longblob NOT NULL,
+  PRIMARY KEY (`id_actividad`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Estructura de tabla para la tabla `compras`
+CREATE TABLE `compras` (
+  `id_compra` int(11) NOT NULL AUTO_INCREMENT,
+  `id_user` int(11) DEFAULT NULL,
+  `total` decimal(10,2) DEFAULT NULL,
+  `fecha_compra` timestamp NOT NULL DEFAULT current_timestamp(),
+  `detalles` text DEFAULT NULL,
+  PRIMARY KEY (`id_compra`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Estructura de tabla para la tabla `imagenes_actividad`
+CREATE TABLE `imagenes_actividad` (
+  `id_imagen` int(11) NOT NULL AUTO_INCREMENT,
+  `id_actividad` int(11) NOT NULL,
+  `imagen` longblob NOT NULL,
+  PRIMARY KEY (`id_imagen`),
+  KEY `id_actividad` (`id_actividad`),
+  CONSTRAINT `imagenes_actividad_ibfk_1` FOREIGN KEY (`id_actividad`) REFERENCES `actividades` (`id_actividad`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Estructura de tabla para la tabla `servicios`
+CREATE TABLE `servicios` (
+  `id_servicio` int(11) NOT NULL AUTO_INCREMENT,
+  `imagen` longblob NOT NULL,
+  `nombre` varchar(50) NOT NULL,
+  `descripcion` varchar(200) NOT NULL,
+  `precio` float NOT NULL,
+  `stock_disponible` int(11) NOT NULL,
+  `tipoS` varchar(50) NOT NULL,
+  PRIMARY KEY (`id_servicio`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Estructura de tabla para la tabla `usuarios`
+CREATE TABLE `usuarios` (
+  `id_user` int(11) NOT NULL AUTO_INCREMENT,
+  `usuario` varchar(50) NOT NULL,
+  `rango` varchar(50) NOT NULL,
+  `fotoU` longblob NOT NULL,
+  `contra` varchar(255) NOT NULL,
+  `Nombre` varchar(50) NOT NULL,
+  `apellido` varchar(50) NOT NULL,
+  `correo` varchar(100) NOT NULL,
+  `cedula` varchar(100) NOT NULL,
+  `telefono` varchar(10) DEFAULT NULL,
+  `direccion` varchar(100) NOT NULL,
+  PRIMARY KEY (`id_user`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Estructura de tabla para la tabla `videos_actividad`
+CREATE TABLE `videos_actividad` (
+  `id_video` int(11) NOT NULL AUTO_INCREMENT,
+  `id_actividad` int(11) NOT NULL,
+  `video_url` varchar(255) NOT NULL,
+  PRIMARY KEY (`id_video`),
+  KEY `id_actividad` (`id_actividad`),
+  CONSTRAINT `videos_actividad_ibfk_1` FOREIGN KEY (`id_actividad`) REFERENCES `actividades` (`id_actividad`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
