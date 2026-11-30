@@ -1,26 +1,27 @@
 <?php
+/**
+ * Main Application Navigation Controller
+ * Dispatches requests to appropriate views based on whitelist routing.
+ */
 
-$valorRecibido = $_GET['campo']; 
-if($valorRecibido == 1)
-    include("../Vista/contenido.php");
-if($valorRecibido == 2)
-include("../Vista/Mservicios.php");
-if($valorRecibido == 3)
-    include("../Vista/M_Actividades.php");
-if($valorRecibido == 4)
-    include("../Vista/Contactanos.php");
-if($valorRecibido == 5)
-    include("../Vista/Reservas.php");    
-if($valorRecibido == 6)
-    include("../Vista/Edid_Mod.php");    
-if($valorRecibido == 7)
-    include("../Vista/Actividades.php");    
-if($valorRecibido == 8)
-    include("../Vista/reportes.php"); 
-if($valorRecibido == 9)
-    include("../Vista/PerfilU.php"); 
-if($valorRecibido == 10)
-    include("../Vista/DetalleCompra.php"); 
+$valorRecibido = isset($_GET['campo']) ? (int)$_GET['campo'] : 1;
 
+$rutas = [
+    1  => __DIR__ . '/../Vista/contenido.php',
+    2  => __DIR__ . '/../Vista/Mservicios.php',
+    3  => __DIR__ . '/../Vista/M_Actividades.php',
+    4  => __DIR__ . '/../Vista/Contactanos.php',
+    5  => __DIR__ . '/../Vista/Reservas.php',
+    6  => __DIR__ . '/../Vista/Edid_Mod.php',
+    7  => __DIR__ . '/../Vista/Actividades.php',
+    8  => __DIR__ . '/../Vista/reportes.php',
+    9  => __DIR__ . '/../Vista/PerfilU.php',
+    10 => __DIR__ . '/../Vista/DetalleCompra.php',
+];
 
+if (isset($rutas[$valorRecibido]) && file_exists($rutas[$valorRecibido])) {
+    include $rutas[$valorRecibido];
+} else {
+    include $rutas[1];
+}
 ?>

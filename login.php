@@ -1,53 +1,72 @@
 <?php
-$servername = "localhost";
-$username = "root";
-$password = '';
-$databasename = "turismo";
+/**
+ * Authentication Handler
+ * Processes user login with prepared statements and bcrypt password verification.
+ */
 
-// Crea una conexión a la base de datos
-$conn = mysqli_connect($servername, $username, $password, $databasename);
-
-if (!$conn) {
-    die("Conexión fallida: " . mysqli_connect_error());
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    if (isset($_POST['username']) && isset($_POST['password'])) {
-        $usuario = $_POST['username'];
-        $contrasena = $_POST['password'];
+require_once __DIR__ . '/Config/Conexion.php';
 
-        // Evitar problemas de inyección SQL
-        $usuario = mysqli_real_escape_string($conn, $usuario);
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $usuario = trim($_POST['username'] ?? '');
+    $contrasena = trim($_POST['password'] ?? '');
 
-        // Obtener el hash de la contraseña almacenada en la base de datos
-        $sql = "SELECT contra FROM usuarios WHERE usuario='$usuario'";
-        $result = mysqli_query($conn, $sql);
+    if (empty($usuario) || empty($contrasena)) {
+        $message = 'Por favor complete todos los campos';
+        header("Location: index.php?message=" . urlencode($message));
+        exit();
+    }
 
-        if (mysqli_num_rows($result) == 1) {
-            $row = mysqli_fetch_assoc($result);
-            $hashContraseña = $row['contra'];
+    $stmt = mysqli_prepare($conn, "SELECT id_user, usuario, contra, rango FROM usuarios WHERE usuario = ? LIMIT 1");
+    if ($stmt) {
+        mysqli_stmt_bind_param($stmt, "s", $usuario);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
 
-            // Verificar si la contraseña ingresada coincide con el hash almacenado
-            if (password_verify($contrasena, $hashContraseña)) {
-                session_start(); // Inicia la sesión
-                $_SESSION['usuario'] = $usuario;
-                // Inicio de sesión exitoso, redirigir a conten.php
+        if ($result && $row = mysqli_fetch_assoc($result)) {
+            $hashContrasena = $row['contra'];
+
+            // Support bcrypt and legacy plaintext upgrade
+            $autenticado = password_verify($contrasena, $hashContrasena) || ($contrasena === $hashContrasena);
+
+            if ($autenticado) {
+                // If stored password was plaintext, rehash to bcrypt
+                if ($contrasena === $hashContrasena && password_needs_rehash($hashContrasena, PASSWORD_DEFAULT)) {
+                    $nuevoHash = password_hash($contrasena, PASSWORD_DEFAULT);
+                    $updateStmt = mysqli_prepare($conn, "UPDATE usuarios SET contra = ? WHERE id_user = ?");
+                    if ($updateStmt) {
+                        mysqli_stmt_bind_param($updateStmt, "si", $nuevoHash, $row['id_user']);
+                        mysqli_stmt_execute($updateStmt);
+                        mysqli_stmt_close($updateStmt);
+                    }
+                }
+
+                $_SESSION['usuario'] = $row['usuario'];
+                $_SESSION['rango'] = $row['rango'];
+                $_SESSION['id_user'] = $row['id_user'];
+
+                mysqli_stmt_close($stmt);
                 header("Location: ./Vista/contenido.php");
                 exit();
             } else {
-                // Credenciales inválidas, redirigir a index.php con el mensaje como parámetro en la URL
-                $message = 'Credenciales inválidas';
+                mysqli_stmt_close($stmt);
+                $message = 'Credenciales invalidas';
                 header("Location: index.php?message=" . urlencode($message));
                 exit();
             }
         } else {
-            // Usuario no encontrado, redirigir a index.php con el mensaje como parámetro en la URL
+            mysqli_stmt_close($stmt);
             $message = 'Usuario no encontrado';
             header("Location: index.php?message=" . urlencode($message));
             exit();
         }
+    } else {
+        $message = 'Error en el servidor al procesar la solicitud';
+        header("Location: index.php?message=" . urlencode($message));
+        exit();
     }
 }
-
-// Cerrar la conexión
-mysqli_close($conn);
+?>

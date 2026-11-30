@@ -1,57 +1,34 @@
 <?php
-session_start(); // Inicia la sesión
+require_once __DIR__ . '/../Config/Sesion.php';
+verificarAdmin('../Vista/contenido.php');
 
-$id = $_GET['id'];
+$conn = obtenerConexion();
+$rango = $_SESSION['rango'] ?? '';
+$id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
-include("../config/LoginBD.php");
+$nombre = '';
+$stock = '';
+$descripcion = '';
+$tipo = '';
+$precio = '';
 
-if (isset($_SESSION['usuario'])) { // Verifica si la variable $_SESSION['usuario'] está establecida
-  $usuario = $_SESSION['usuario'];
-}
-
-?>
-
-<?php
-include("../config/LoginBD.php");
-
-if (isset($_SESSION['usuario'])) { // Verifica si la variable $_SESSION['usuario'] está establecida
-  $usuario = $_SESSION['usuario'];
-
-  $sql = "SELECT * FROM servicios WHERE id_servicio = '$id'";
-  $resultado = mysqli_query($conn, $sql);
-
-  if ($resultado && mysqli_num_rows($resultado) > 0) {
-    $servicio = mysqli_fetch_assoc($resultado);
-    // Obtener los datos del servicio para mostrarlos en los campos del formulario
-    $nombre = isset($servicio['nombre']) ? $servicio['nombre'] : '';
-    $stock = isset($servicio['stock_disponible']) ? $servicio['stock_disponible'] : '';
-    $descripcion = isset($servicio['descripcion']) ? $servicio['descripcion'] : '';
-    $tipo = isset($servicio['tipoS']) ? $servicio['tipoS'] : '';
-    $precio = isset($servicio['precio']) ? $servicio['precio'] : '';
-  } else {
-    echo "Error al obtener la información del servicio.";
-  }
-} else {
-  echo "No se pudo completar la operación.";
-}
-
-// Si se envió el formulario, se actualizarán los datos en la base de datos
-if (isset($_POST['editar_servicio'])) {
-  $nuevoNombre = $_POST['nombre'];
-  $nuevoStock = $_POST['stock'];
-  $nuevoDesc = $_POST['descripcion'];
-  $nuevoTipo = $_POST['tipo'];
-  $nuevoPrecio = $_POST['precio'];
-
-  // Actualizar los datos del servicio en la base de datos
-  $sql = "UPDATE servicios SET nombre = '$nuevoNombre', precio = '$nuevoPrecio', tipoS = '$nuevoTipo', stock_disponible = '$nuevoStock', descripcion = '$nuevoDesc' WHERE id_servicio = '$id'";
-  if (mysqli_query($conn, $sql)) {
-    // Redireccionar a la página de servicios después de guardar los cambios
-    header("Location: Mservicios.php");
-    exit();
-  } else {
-    echo "Error al actualizar los datos del servicio: " . mysqli_error($conn);
-  }
+if ($id > 0) {
+    $stmt = mysqli_prepare($conn, "SELECT nombre, stock_disponible, descripcion, tipoS, precio FROM servicios WHERE id_servicio = ? LIMIT 1");
+    if ($stmt) {
+        mysqli_stmt_bind_param($stmt, "i", $id);
+        mysqli_stmt_execute($stmt);
+        $resultado = mysqli_stmt_get_result($stmt);
+        if ($resultado && $servicio = mysqli_fetch_assoc($resultado)) {
+            $nombre = $servicio['nombre'] ?? '';
+            $stock = $servicio['stock_disponible'] ?? '';
+            $descripcion = $servicio['descripcion'] ?? '';
+            $tipo = $servicio['tipoS'] ?? '';
+            $precio = $servicio['precio'] ?? '';
+        } else {
+            echo "Error al obtener la informacion del servicio.";
+        }
+        mysqli_stmt_close($stmt);
+    }
 }
 ?>
 
@@ -89,7 +66,7 @@ if (isset($_POST['editar_servicio'])) {
       <li><a href="../Controlador/Controlador.php?campo=10">Detalle Compra</a></li>
 
       <!-- Condicionar la visibilidad del botón "AÑADIR PRODUCTO" según el rango -->
-      <?php if ($rango === "administrador" || $rango === "Administrador") { ?>
+      <?php if (esAdmin() || strcasecmp($rango, 'administrador') === 0 || strcasecmp($rango, 'admin') === 0) { ?>
         <li class="dropdown">
           <a href="#" class="dropbtn">Herramientas</a>
           <div class="dropdown-content">
@@ -129,7 +106,7 @@ if (isset($_POST['editar_servicio'])) {
   <section class="Conten">
     <div class="container">
       <div class="service-container">
-        <form action="../Model/modificar.php?id=<?php echo $id ?>" method="post" class="Formulario" enctype="multipart/form-data">
+        <form action="../Modelo/modificar.php?id=<?php echo $id ?>" method="post" class="Formulario" enctype="multipart/form-data">
           <h3>Editar Servicio</h3>
           <h2>
             <div class="form-group">

@@ -1,53 +1,34 @@
 <?php
-session_start(); // Inicia la sesión
+require_once __DIR__ . '/../Config/Sesion.php';
+$conn = obtenerConexion();
+$rango = $_SESSION['rango'] ?? '';
 
-include("../config/LoginBD.php");
+$id_actividad = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+if ($id_actividad <= 0) {
+    echo "ID de actividad no especificado.";
+    exit;
+}
 
-// Verificar si se recibió el ID de la actividad
-if (isset($_GET['id'])) {
-  $id_actividad = $_GET['id'];
+$stmt = mysqli_prepare($conn, "SELECT * FROM actividades WHERE id_actividad = ?");
+if (!$stmt) {
+    echo "Error interno al preparar la consulta.";
+    exit;
+}
+mysqli_stmt_bind_param($stmt, "i", $id_actividad);
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
 
-  // Consultar la actividad en la base de datos
-  $sql = "SELECT * FROM actividades WHERE id_actividad = $id_actividad";
-  $result = mysqli_query($conn, $sql);
-
-  if (mysqli_num_rows($result) > 0) {
+if ($result && mysqli_num_rows($result) > 0) {
     $row = mysqli_fetch_assoc($result);
     $tituloAct = $row['tituloAct'];
     $descripcion_A = $row['descripcion_A'];
     $normas_A = $row['normas_A'];
     $imagen_A = $row['imagen_A'];
-  } else {
-    echo "No se encontró la actividad.";
-    exit;
-  }
 } else {
-  echo "ID de actividad no especificado.";
-  exit;
+    echo "No se encontro la actividad.";
+    exit;
 }
-?>
-
-<?php
-
-
-if (isset($_SESSION['usuario'])) { // Verifica si la variable $_SESSION['usuario'] está establecida
-  $usuario = $_SESSION['usuario'];
-  $sql = "SELECT * FROM usuarios WHERE usuario = '$usuario'";
-  $resultado = mysqli_query($conn, $sql);
-
-  if ($resultado && mysqli_num_rows($resultado) > 0) {
-    $usuario = mysqli_fetch_assoc($resultado);
-    // Obtener los datos del usuario
-    $rango = isset($usuario['rango']) ? $usuario['rango'] : '';
-  }
-?>
-
-
-<?php
-
-}
-// Incluir la función para obtener el rango del usuario
-$_SESSION['rango'] = $rango;
+mysqli_stmt_close($stmt);
 ?>
 
 <!DOCTYPE html>
@@ -84,7 +65,7 @@ $_SESSION['rango'] = $rango;
       <li><a href="../Controlador/Controlador.php?campo=10">Detalle Compra</a></li>
 
       <!-- Condicionar la visibilidad del botón "AÑADIR PRODUCTO" según el rango -->
-      <?php if ($rango === "administrador" || $rango === "Administrador") { ?>
+      <?php if (esAdmin() || strcasecmp($rango, 'administrador') === 0 || strcasecmp($rango, 'admin') === 0) { ?>
         <li class="dropdown">
           <a href="#" class="dropbtn">Herramientas</a>
           <div class="dropdown-content">
@@ -136,13 +117,16 @@ $_SESSION['rango'] = $rango;
         <h2 style="text-align: center;">Galería</h2>
         <div class="gallery">
           <?php
-          // Consultar imágenes de la galería
-          $sql_imagenes = "SELECT imagen FROM imagenes_actividad WHERE id_actividad = $id_actividad";
-          $result_imagenes = mysqli_query($conn, $sql_imagenes);
-          if (mysqli_num_rows($result_imagenes) > 0) {
-            while ($row_imagen = mysqli_fetch_assoc($result_imagenes)) {
-              echo '<img src="../Actividades/' . $row_imagen['imagen'] . '" alt="Imagen de la actividad">';
+          // Consultar imágenes de la galería con prepared statement
+          $stmtImg = mysqli_prepare($conn, "SELECT imagen FROM imagenes_actividad WHERE id_actividad = ?");
+          if ($stmtImg) {
+            mysqli_stmt_bind_param($stmtImg, "i", $id_actividad);
+            mysqli_stmt_execute($stmtImg);
+            $result_imagenes = mysqli_stmt_get_result($stmtImg);
+            while ($result_imagenes && $row_imagen = mysqli_fetch_assoc($result_imagenes)) {
+              echo '<img src="../Actividades/' . htmlspecialchars($row_imagen['imagen'], ENT_QUOTES, 'UTF-8') . '" alt="Imagen de la actividad">';
             }
+            mysqli_stmt_close($stmtImg);
           }
           ?>
         </div>
@@ -151,13 +135,16 @@ $_SESSION['rango'] = $rango;
         <h2 style="text-align: center;">Videos de la Actividad</h2>
         <div class="videos">
           <?php
-          // Consultar videos de la actividad
-          $sql_videos = "SELECT video_url FROM videos_actividad WHERE id_actividad = $id_actividad";
-          $result_videos = mysqli_query($conn, $sql_videos);
-          if (mysqli_num_rows($result_videos) > 0) {
-            while ($row_video = mysqli_fetch_assoc($result_videos)) {
-              echo '<div class="video"><iframe src="' . $row_video['video_url'] . '" frameborder="0" allowfullscreen></iframe></div>';
+          // Consultar videos de la actividad con prepared statement
+          $stmtVid = mysqli_prepare($conn, "SELECT video_url FROM videos_actividad WHERE id_actividad = ?");
+          if ($stmtVid) {
+            mysqli_stmt_bind_param($stmtVid, "i", $id_actividad);
+            mysqli_stmt_execute($stmtVid);
+            $result_videos = mysqli_stmt_get_result($stmtVid);
+            while ($result_videos && $row_video = mysqli_fetch_assoc($result_videos)) {
+              echo '<div class="video"><iframe src="' . htmlspecialchars($row_video['video_url'], ENT_QUOTES, 'UTF-8') . '" frameborder="0" allowfullscreen></iframe></div>';
             }
+            mysqli_stmt_close($stmtVid);
           }
           ?>
         </div>

@@ -1,25 +1,7 @@
 <?php
-session_start(); // Inicia la sesión
-include("../config/LoginBD.php");
-
-if (isset($_SESSION['usuario'])) { // Verifica si la variable $_SESSION['usuario'] está establecida
-  $usuario = $_SESSION['usuario'];
-  $sql = "SELECT * FROM usuarios WHERE usuario = '$usuario'";
-  $resultado = mysqli_query($conn, $sql);
-
-  if ($resultado && mysqli_num_rows($resultado) > 0) {
-    $usuario = mysqli_fetch_assoc($resultado);
-    // Obtener los datos del usuario
-    $rango = isset($usuario['rango']) ? $usuario['rango'] : '';
-  }
-?>
-
-
-<?php
-
-}
-// Incluir la función para obtener el rango del usuario
-$_SESSION['rango'] = $rango;
+require_once __DIR__ . '/../Config/Sesion.php';
+verificarAdmin('../Vista/contenido.php');
+$rango = $_SESSION['rango'] ?? '';
 ?>
 
 <!DOCTYPE html>
@@ -60,7 +42,7 @@ $_SESSION['rango'] = $rango;
       <li><a href="../Controlador/Controlador.php?campo=10">Detalle Compra</a></li>
 
       <!-- Condicionar la visibilidad del botón "AÑADIR PRODUCTO" según el rango -->
-      <?php if ($rango === "administrador" || $rango === "Administrador") { ?>
+      <?php if (esAdmin() || strcasecmp($rango, 'administrador') === 0 || strcasecmp($rango, 'admin') === 0) { ?>
         <li class="dropdown">
           <a href="#" class="dropbtn">Herramientas</a>
           <div class="dropdown-content">
@@ -105,7 +87,7 @@ $_SESSION['rango'] = $rango;
 
       <p class="descr">Comparte tu actividad con la comunidad. Completa los campos para publicar tu entrada.</p>
 
-      <form id="entryForm" action="../Model/actividades.php" method="post" enctype="multipart/form-data">
+      <form id="entryForm" action="../Modelo/actividades.php" method="post" enctype="multipart/form-data">
         <div class="mb-3">
           <label for="activityTitle" class="form-label">Título de la Actividad</label>
           <input type="text" name="tituloAct" id="activityTitle" class="form-control" placeholder="Ingresa el título de la actividad" required>

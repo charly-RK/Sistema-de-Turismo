@@ -1,21 +1,15 @@
 <?php
-session_start(); // Inicia la sesión
+require_once __DIR__ . '/../Config/Sesion.php';
+verificarSesion('../index.php');
+$rango = $_SESSION['rango'] ?? '';
 
-include("../config/LoginBD.php");
-
-if (isset($_SESSION['usuario'])) { // Verifica si la variable $_SESSION['usuario'] está establecida
-  $usuario = $_SESSION['usuario'];
-  $sql = "SELECT * FROM usuarios WHERE usuario = '$usuario'";
-  $resultado = mysqli_query($conn, $sql);
-
-  if ($resultado && mysqli_num_rows($resultado) > 0) {
-    $usuario = mysqli_fetch_assoc($resultado);
-    // Obtener los datos del usuario
-    $rango = isset($usuario['rango']) ? $usuario['rango'] : '';
-  }
-}
-
-$_SESSION['rango'] = $rango;
+$nombre = $usuarioActual['Nombre'] ?? '';
+$apellido = $usuarioActual['apellido'] ?? '';
+$correo = $usuarioActual['correo'] ?? '';
+$direccion = $usuarioActual['direccion'] ?? '';
+$telefono = $usuarioActual['telefono'] ?? '';
+$cedula = $usuarioActual['cedula'] ?? '';
+$fotoU = $usuarioActual['fotoU'] ?? '';
 ?>
 
 
@@ -52,7 +46,7 @@ $_SESSION['rango'] = $rango;
       <li><a href="../Controlador/Controlador.php?campo=10">Detalle Compra</a></li>
 
       <!-- Condicionar la visibilidad del botón "AÑADIR PRODUCTO" según el rango -->
-      <?php if ($rango === "administrador" || $rango === "Administrador") { ?>
+      <?php if (esAdmin() || strcasecmp($rango, 'administrador') === 0 || strcasecmp($rango, 'admin') === 0) { ?>
         <li class="dropdown">
           <a href="#" class="dropbtn">Herramientas</a>
           <div class="dropdown-content">
@@ -89,76 +83,10 @@ $_SESSION['rango'] = $rango;
     </div>
   </header>
 
-  <?php
-  include("../config/LoginBD.php");
-
-  if (isset($_SESSION['usuario'])) { // Verifica si la variable $_SESSION['usuario'] está establecida
-    $usuario = $_SESSION['usuario'];
-    $sql = "SELECT * FROM usuarios WHERE usuario = '$usuario'";
-    $resultado = mysqli_query($conn, $sql);
-
-    if ($resultado && mysqli_num_rows($resultado) > 0) {
-      $usuario = mysqli_fetch_assoc($resultado);
-      // Obtener los datos del usuario para mostrarlos en los campos del formulario
-      $nombre = isset($usuario['Nombre']) ? $usuario['Nombre'] : '';
-      $apellido = isset($usuario['apellido']) ? $usuario['apellido'] : '';
-      $correo = isset($usuario['correo']) ? $usuario['correo'] : '';
-      $direccion = isset($usuario['direccion']) ? $usuario['direccion'] : '';
-      $telefono = isset($usuario['telefono']) ? $usuario['telefono'] : '';
-      $cedula = isset($usuario['cedula']) ? $usuario['cedula'] : '';
-      $fotoU = isset($usuario['fotoU']) ? $usuario['fotoU'] : '';
-    } else {
-      echo "Error al obtener la información del usuario.";
-    }
-  } else {
-    echo "La sesión no ha sido iniciada o el usuario no está establecido.";
-  }
-
-  // Si se envió el formulario, se actualizarán los datos en la base de datos
-  if (isset($_POST['editar_perfil'])) {
-    $nuevoNombre = $_POST['nombre'];
-    $nuevoApellido = $_POST['apellido'];
-    $nuevoCorreo = $_POST['correo'];
-    $nuevaDireccion = $_POST['direccion'];
-    $nuevoTelefono = $_POST['telefono'];
-    $nuevaCedula = $_POST['cedula'];
-
-    // Si se seleccionó una nueva imagen de perfil, se actualizará también
-    if ($_FILES['fotoU']['name'] != '') {
-      $fotoNombre = $_FILES['fotoU']['name'];
-      $fotoTmp = $_FILES['fotoU']['tmp_name'];
-      $fotoTamaño = $_FILES['fotoU']['size'];
-      $fotoError = $_FILES['fotoU']['error'];
-      $fotoTipo = $_FILES['fotoU']['type'];
-
-      // Verificar si la imagen es válida
-      $permitidos = array("image/jpg", "image/jpeg", "image/png");
-      if (in_array($fotoTipo, $permitidos) && $fotoTamaño < 5000000) {
-        $ruta = "../img/fotos_perfil/" . $fotoNombre;
-        move_uploaded_file($fotoTmp, $ruta);
-        $fotoU = $ruta;
-      } else {
-        echo "Error al cargar la imagen. Asegúrate de que sea en formato JPG, JPEG o PNG y que su tamaño sea menor a 5MB.";
-      }
-    }
-
-    // Actualizar los datos del usuario en la base de datos
-    $sql = "UPDATE usuarios SET Nombre = '$nuevoNombre', apellido = '$nuevoApellido', correo = '$nuevoCorreo', direccion = '$nuevaDireccion', telefono = '$nuevoTelefono', cedula = '$nuevaCedula', fotoU = '$fotoU' WHERE usuario = '$usuario'";
-    if (mysqli_query($conn, $sql)) {
-      // Redireccionar a la página de perfil después de guardar los cambios
-      header("Location: perfil.php");
-      exit();
-    } else {
-      echo "Error al actualizar los datos del usuario: " . mysqli_error($conn);
-    }
-  }
-  ?>
-
-
   <section class="Conten">
     <div class="container">
       <div class="service-container">
-        <form action="../Model/editarP.php" method="post" class="Formulario" enctype="multipart/form-data">
+        <form action="../Modelo/editarP.php" method="post" class="Formulario" enctype="multipart/form-data">
           <h3>Editar Perfil</h3>
           <div class="form-group">
             <label for="user-name">Nombre</label>

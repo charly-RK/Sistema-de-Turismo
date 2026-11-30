@@ -1,27 +1,7 @@
 <?php
-session_start(); // Inicia la sesión
-include("../Config/LoginBD.php");
-
-if (isset($_SESSION['usuario'])) { // Verifica si la variable $_SESSION['usuario'] está establecida
-  $usuario = $_SESSION['usuario'];
-  $sql = "SELECT * FROM usuarios WHERE usuario = '$usuario'";
-  $resultado = mysqli_query($conn, $sql);
-
-  if ($resultado && mysqli_num_rows($resultado) > 0) {
-    $usuario = mysqli_fetch_assoc($resultado);
-    // Obtener los datos del usuario
-    $rango = isset($usuario['rango']) ? $usuario['rango'] : '';
-
-    // Puedes agregar más campos del usuario según sea necesario
-  }
-?>
-
-
-<?php
-
-}
-// Incluir la función para obtener el rango del usuario
-$_SESSION['rango'] = $rango;
+require_once __DIR__ . '/../Config/Sesion.php';
+verificarAdmin('../Vista/contenido.php');
+$rango = $_SESSION['rango'] ?? '';
 ?>
 
 
@@ -60,7 +40,7 @@ $_SESSION['rango'] = $rango;
       <li><a href="../Controlador/Controlador.php?campo=10">Detalle Compra</a></li>
 
       <!-- Condicionar la visibilidad del botón "AÑADIR PRODUCTO" según el rango -->
-      <?php if ($rango === "administrador" || $rango === "Administrador") { ?>
+      <?php if (esAdmin() || strcasecmp($rango, 'administrador') === 0 || strcasecmp($rango, 'admin') === 0) { ?>
         <li class="dropdown">
           <a href="#" class="dropbtn">Herramientas</a>
           <div class="dropdown-content">
@@ -114,7 +94,7 @@ $_SESSION['rango'] = $rango;
               </div>
               <div class="btn-report">
               </div>
-              <a href="../Model/ReporteUsuarios.php" class="add-to-cart-button">Imprimir reporte</a>
+              <a href="../Modelo/ReporteUsuarios.php" class="add-to-cart-button">Imprimir reporte</a>
 
             </div>
           </div>
@@ -132,7 +112,7 @@ $_SESSION['rango'] = $rango;
               </div>
               <div class="btn-report">
               </div>
-              <a href="../Model/ReporteServicioTop.php" class="add-to-cart-button">Imprimir reporte</a>
+              <a href="../Modelo/ReporteServicioTop.php" class="add-to-cart-button">Imprimir reporte</a>
 
             </div>
           </div>
@@ -150,7 +130,7 @@ $_SESSION['rango'] = $rango;
               </div>
               <div class="btn-report">
               </div>
-              <a href="../Model/ReporteActividades.php" class="add-to-cart-button">Imprimir reporte</a>
+              <a href="../Modelo/ReporteActividades.php" class="add-to-cart-button">Imprimir reporte</a>
 
             </div>
           </div>
@@ -168,7 +148,7 @@ $_SESSION['rango'] = $rango;
               </div>
               <div class="btn-report">
               </div>
-              <a href="../Model/ReporteEntradasVend.php" class="add-to-cart-button">Imprimir reporte</a>
+              <a href="../Modelo/ReporteEntradasVend.php" class="add-to-cart-button">Imprimir reporte</a>
 
             </div>
           </div>
@@ -186,7 +166,7 @@ $_SESSION['rango'] = $rango;
               </div>
               <div class="btn-report">
               </div>
-              <a href="../Model/ReporteComidas.php" class="add-to-cart-button">Imprimir reporte</a>
+              <a href="../Modelo/ReporteComidas.php" class="add-to-cart-button">Imprimir reporte</a>
 
             </div>
           </div>
@@ -204,7 +184,7 @@ $_SESSION['rango'] = $rango;
               </div>
               <div class="btn-report">
               </div>
-              <a href="../Model/ReporteDetalleCompra.php" class="add-to-cart-button">Imprimir reporte</a>
+              <a href="../Modelo/ReporteDetalleCompra.php" class="add-to-cart-button">Imprimir reporte</a>
 
             </div>
           </div>

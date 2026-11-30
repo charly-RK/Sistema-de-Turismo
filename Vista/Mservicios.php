@@ -1,22 +1,7 @@
 <?php
-session_start(); // Inicia la sesión
-
-include("../config/LoginBD.php");
-
-$rango = '';
-
-if (isset($_SESSION['usuario'])) {
-  $usuario = $_SESSION['usuario'];
-  $sql = "SELECT * FROM usuarios WHERE usuario = '$usuario'";
-  $resultado = mysqli_query($conn, $sql);
-
-  if ($resultado && mysqli_num_rows($resultado) > 0) {
-    $usuario = mysqli_fetch_assoc($resultado);
-    $rango = isset($usuario['rango']) ? $usuario['rango'] : '';
-  }
-}
-
-$_SESSION['rango'] = $rango;
+require_once __DIR__ . '/../Config/Sesion.php';
+$conn = obtenerConexion();
+$rango = $_SESSION['rango'] ?? '';
 
 $resultado2 = null;
 
@@ -72,7 +57,7 @@ $prevTipo = null;
       <li><a href="../Controlador/Controlador.php?campo=10">Detalle Compra</a></li>
 
       <!-- Condicionar la visibilidad del botón "AÑADIR PRODUCTO" según el rango -->
-      <?php if ($rango === "administrador" || $rango === "Administrador") { ?>
+      <?php if (esAdmin() || strcasecmp($rango, 'administrador') === 0 || strcasecmp($rango, 'admin') === 0) { ?>
         <li class="dropdown">
           <a href="#" class="dropbtn">Herramientas</a>
           <div class="dropdown-content">
@@ -172,7 +157,7 @@ $prevTipo = null;
 
       <div class="catalog">
         <?php
-        include("../Model/servicios.php");
+        include("../Modelo/servicios.php");
         ?>
       </div>
 

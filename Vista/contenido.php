@@ -1,28 +1,6 @@
 <?php
-
-session_start(); // Inicia la sesión
-include("../config/LoginBD.php");
-
-if (isset($_SESSION['usuario'])) { // Verifica si la variable $_SESSION['usuario'] está establecida
-  $usuario = $_SESSION['usuario'];
-  $sql = "SELECT * FROM usuarios WHERE usuario = '$usuario'";
-  $resultado = mysqli_query($conn, $sql);
-
-  if ($resultado && mysqli_num_rows($resultado) > 0) {
-    $usuario = mysqli_fetch_assoc($resultado);
-    // Obtener los datos del usuario
-    $rango = isset($usuario['rango']) ? $usuario['rango'] : '';
-
-    // Puedes agregar más campos del usuario según sea necesario
-  }
-?>
-
-
-<?php
-
-}
-// Incluir la función para obtener el rango del usuario
-$_SESSION['rango'] = $rango;
+require_once __DIR__ . '/../Config/Sesion.php';
+$rango = $_SESSION['rango'] ?? '';
 ?>
 
 <!DOCTYPE html>
@@ -66,7 +44,7 @@ $_SESSION['rango'] = $rango;
       <li><a href="../Controlador/Controlador.php?campo=10">Detalle Compra</a></li>
 
       <!-- Condicionar la visibilidad del botón "AÑADIR PRODUCTO" según el rango -->
-      <?php if ($rango === "administrador" || $rango === "Administrador") { ?>
+      <?php if (esAdmin() || strcasecmp($rango, 'administrador') === 0 || strcasecmp($rango, 'admin') === 0) { ?>
         <li class="dropdown">
           <a href="#" class="dropbtn">Herramientas</a>
           <div class="dropdown-content">
@@ -358,9 +336,8 @@ iw=1366&bih=679&dpr=1#rlfi=hd:;si:;mv:[[-1.3915878,-78.4136006],[-1.4148581,-
       if (userInput.toLowerCase().includes('manual')) {
         // Crea el enlace para descargar el PDF
         const pdfLink = document.createElement('a');
-        pdfLink.href = '../ayuda/manual.html'; // Reemplaza 'ruta/al/manual.pdf' con la ruta real al archivo PDF
-        //pdfLink.download = 'manual.pdf';
-        pdfLink.textContent = 'Ir al manual';
+        pdfLink.href = '#';
+        pdfLink.textContent = 'Consulte la documentacion del sistema para mas informacion.';
 
         // Agrega el enlace como respuesta del chatbot
         appendMessage(pdfLink.outerHTML, 'chatbot-message');
